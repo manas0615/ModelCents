@@ -1,110 +1,115 @@
-# ModelCents — Provider Catalogue Research (Pass 1)
+# ModelCents — Provider Catalogue Research (Verified pass 2)
 
-> **Research status: first-pass working notes (2026-12-15).** Recheck the exact model ID, current availability, price row, effective date, provider capability, and source URL before importing any entry into production data or using it in a recommendation. A source link is not a substitute for row-level verification. Unverified candidates must remain excluded or explicitly marked pending.
+> **Status: candidate catalogue, not yet frozen.** The model IDs and standard token prices below were rechecked against official provider pages on 2026-12-15. Recheck availability, exact API endpoint IDs, pricing effective dates, and Batch/cache applicability immediately before loading production catalogue data. Candidate “flagship / mid / smallest” labels describe lineup coverage only; they are not quality-tier judgments.
 
-- **Research snapshot:** 2026-12-15
-- **Currency and units:** USD per 1 million tokens (MTok), unless stated otherwise.
-- **Purpose:** Identify current candidate model offerings and their official published economics before freezing implementation data.
-- **Status:** Research candidates; not yet final production catalogue. Recheck all entries against provider docs on the final research date before submission.
+- **Checked:** 2026-12-15
+- **Price unit:** USD per 1 million tokens (MTok)
+- **Surface scope:** First-party provider API unless explicitly marked as a hosted serving provider.
+- **Evidence source:** `PRICING_SOURCES.md` and `docs/research/RESEARCH_SOURCE_INDEX.md`.
 
-## 1. Key conclusions
+## 1. Important coverage finding
 
-1. Five named API providers plus one hosted open-weight serving provider can be populated with current candidate models.
-2. OpenAI, Anthropic, Google, Mistral, and Together AI each have at least three current candidate model entries in their official catalogues/pricing pages.
-3. DeepSeek's official `/models` documentation example lists two distinct current API model IDs: `deepseek-flash` and `deepseek-v4-pro`. The request/response docs also list those two values. Thinking effort levels and retired aliases are not distinct model SKUs. Do not invent a third model to make the table look complete. This is an explicit PRD-coverage exception to disclose.
-4. Keep `publisher` separate from `servingProvider`: Together AI hosts models from multiple publishers. A model published by Meta, Z.ai, or Qwen but served through Together is billed using Together's rate card, not the publisher's direct API price.
-5. Provider price mechanics are not uniform. DeepSeek varies by UTC peak/off-peak period; Anthropic documents cache-plus-batch stacking; Google exposes standard and Batch tables plus effective-date changes; Mistral documents a 50% Batch discount; Together exposes model-specific serverless and Batch price tables.
-6. Model-cost estimates are only as good as the catalogue's price effective dates and capability metadata. The app must not treat an unlisted cache/batch price as zero or infer that an optimization is supported.
+The PRD asks for at least three models in each named provider group. As of this review, the official DeepSeek API model list and pricing page expose only two distinct current API model IDs: `deepseek-flash` and `deepseek-v4-pro`. Thinking modes and retired aliases are not separate model SKUs. Do not fabricate a third DeepSeek model. Keep this as an explicit, documented PRD exception unless a third distinct, currently supported DeepSeek-owned API model is verified before catalogue freeze.
 
-## 2. Candidate catalogue
+Together AI is treated as a separate **hosted serving provider** for open-weight models. Store `publisher` separately from `servingProvider`; a Meta, Z.ai, or Qwen model billed through Together uses Together's endpoint and rate card, not its publisher's direct API pricing.
 
-“Flagship / mid / smallest” below are provisional catalogue categories for user-facing coverage. They are **not** the final `MODEL_TIERS.md` quality judgments. Task-specific suitability must be separately researched using benchmark/leaderboard/provider evidence.
+## 2. Candidate model catalogue
 
-| Serving provider | Provisional category | Model display name | API/model ID or serving endpoint | Input $/MTok | Output $/MTok | Cached input $/MTok | Research note |
+Standard prices below are USD/MTok. “Cached input” is included only where the official source publishes a model-specific rate. A dash or “not listed” is not zero.
+
+| Serving provider | Provisional lineup category | Model | API / endpoint ID | Input | Output | Cached input | Notes |
 |---|---|---|---|---:|---:|---:|---|
-| OpenAI | Flagship | GPT-6.3 Astra | `gpt-6.3-astra` | 8.00 | 40.00 | 0.40 | Official flagship; cache writes have duration-specific rates. |
-| OpenAI | Mid | GPT-6.2 Sol | `gpt-6.2-sol` | 2.00 | 10.00 | 0.10 | Official everyday/workhorse model. |
-| OpenAI | Smallest | GPT-6 Luna | `gpt-6-luna` | 0.10 | 0.50 | 0.01 | Official high-volume/efficient model. |
-| Anthropic | Flagship | Claude Fable 5.2 | `claude-fable-5-2` | 8.00 | 40.00 | 0.20 | Demanding reasoning and long-horizon agentic work. |
-| Anthropic | Mid | Claude Sonnet 5.5 | `claude-sonnet-5-5` | 2.00 | 10.00 | 0.10 | Speed/intelligence balance. |
-| Anthropic | Smallest | Claude Haiku 5.5 | `claude-haiku-5-5` | 0.10* | 0.50* | 0.01* | High-volume/latency-sensitive; *base/cache pricing rises for prompts >100k tokens (see pricing source).* |
-| Google Gemini | Flagship | Gemini 4 Carbon | `gemini-4-carbon` | 4.00 | 20.00 | 0.20 | Complex reasoning; implicit caching only as of snapshot. |
-| Google Gemini | Mid | Gemini 4 Hydrogen | `gemini-4-hydrogen` | 1.50 | 7.50 | 0.075 | Everyday coding/agentic workflows; implicit caching only as of snapshot. |
-| Google Gemini | Smallest | Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` | 0.30 | 2.50 | 0.03 | Cost-efficient high-volume/simple data processing; context cache also has storage price. |
-| Mistral | Flagship | Mistral Large 4 | `mistral-large-4-0` (alias `mistral-large`) | 0.70 | 2.10 | 0.07 | GA; 1M context; cached rate explicitly listed. |
-| Mistral | Mid | Mistral Small 4 | `mistral-small-4-0-26-03` (aliases include `mistral-small-latest`) | 0.15 | 0.60 | Not listed | Do not assume caching rate; price page shows “-”. |
-| Mistral | Smallest | Ministral 3 (3B) | `ministral-3-3b-25-12` (alias `ministral-3b-latest`) | 0.10 | 0.10 | Not listed | Price page shows “-” for cached input. |
-| DeepSeek | Flagship candidate | DeepSeek V4-Pro | `deepseek-v4-pro` | 0.66–1.32 | 1.98–3.96 | 0.022–0.044 | Peak/off-peak price ranges; peak hours defined by DeepSeek. |
-| DeepSeek | Small/efficient candidate | DeepSeek V4.1 Flash | `deepseek-flash` | 0.15–0.30 | 0.60–1.20 | 0.003–0.006 | Version deployed as V4.1-Flash-1214 as of 2026-12-14 changelog. |
-| Together AI (hosted) | Flagship candidate | Muse Spark Open 816B A42B | `meta-models/Muse-Spark-Open-816B-A42B` | 1.25 | 4.25 | 0.15 | Model page identifies Meta as publisher; served on Together. Verify open-weight license before final inclusion. |
-| Together AI (hosted) | Mid candidate | GLM-5.3-Flash | `zai-org/GLM-5.3-Flash` | 0.15 | 0.50 | 0.03 | Model page identifies Z.ai as publisher; hosted through Together. |
-| Together AI (hosted) | Smallest candidate | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | 0.17 | 0.25 | Not listed | Model page identifies Qwen as publisher; hosted on Together. Verify model licence/open-weight source before final inclusion. |
+| OpenAI | Flagship | GPT-6.3 Astra | `gpt-6.3-astra` | 8.00 | 40.00 | 0.40 | Current high-end candidate. |
+| OpenAI | Mid | GPT-6.2 Sol | `gpt-6.2-sol` | 2.00 | 10.00 | 0.10 | Balanced candidate. |
+| OpenAI | Mid / additional | GPT-6.1 Terra | `gpt-6.1-terra` | 1.00 | 5.00 | 0.05 | Include as an additional option; it is missing from the initial three-model shortlist. |
+| OpenAI | Smallest | GPT-6 Luna | `gpt-6-luna` | 0.10 | 0.50 | 0.01 | Lowest-priced model in this initial set. |
+| Anthropic | Flagship | Claude Fable 5.2 | `claude-fable-5-2` | 8.00 | 40.00 | 0.20 | Provider describes it for demanding reasoning and long-horizon agents. |
+| Anthropic | Mid / additional | Claude Opus 5.5 | `claude-opus-5-5` | 4.00 | 20.00 | 0.20 | Provider describes it for long-running agentic coding and knowledge work. |
+| Anthropic | Mid | Claude Sonnet 5.5 | `claude-sonnet-5-5` | 2.00 | 10.00 | 0.10 | Provider describes it as a speed/intelligence balance. |
+| Anthropic | Smallest | Claude Haiku 5.5 | `claude-haiku-5-5` | 0.10* | 0.50* | 0.01* | Provider describes it for high-volume classification, extraction, and routing. |
+| Google Gemini Developer API | Flagship | Gemini 4 Carbon | `gemini-4-carbon` | 4.00 | 20.00 | 0.20 | Implicit caching only; explicit caching is not supported for this model. |
+| Google Gemini Developer API | Mid | Gemini 4 Neon | `gemini-4-neon` | 3.00 | 15.00 | 0.15 | Implicit caching only; explicit caching is not supported for this model. |
+| Google Gemini Developer API | Mid / additional | Gemini 4 Hydrogen | `gemini-4-hydrogen` | 1.50 | 7.50 | 0.075 | Implicit caching only; explicit caching is not supported for this model. |
+| Google Gemini Developer API | Smallest | Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` | 0.30 | 2.50 | 0.03 | Context cache also incurs $1.00 per 1M stored tokens per hour. |
+| Mistral | Flagship | Mistral Large 4 | `mistral-large-4-0` (alias `mistral-large`) | 0.70 | 2.10 | 0.07 | Model-specific cached rate is published. |
+| Mistral | Mid | Mistral Small 4 | `mistral-small-4-0-26-03` (alias `mistral-small-latest`) | 0.15 | 0.60 | Not listed | Do not assume a free or zero-cost cache rate. |
+| Mistral | Smallest | Ministral 3 (3B) | `ministral-3-3b-25-12` (alias `ministral-3b-latest`) | 0.10 | 0.10 | Not listed | The provider's price table lists no cached-input price. |
+| Mistral | Additional small option | Ministral 3 (8B) | Verify exact model endpoint ID | 0.15 | 0.15 | Not listed | Current official price table lists the model and price; resolve the exact active endpoint ID before inclusion. |
+| Mistral | Additional option | Ministral 3 (14B) | Verify exact model endpoint ID | 0.20 | 0.20 | Not listed | Current official price table lists the model and price; resolve the exact active endpoint ID before inclusion. |
+| DeepSeek API | Flagship candidate | DeepSeek V4-Pro | `deepseek-v4-pro` | 0.66–1.32 | 1.98–3.96 | 0.022–0.044 | Rates vary by UTC peak/off-peak period; cached price shown is cache-hit input. |
+| DeepSeek API | Small / efficient candidate | DeepSeek V4.1 Flash | `deepseek-flash` | 0.15–0.30 | 0.60–1.20 | 0.003–0.006 | The public API name remains `deepseek-flash`; current deployment is V4.1-Flash-1214. |
+| Together AI (hosted) | Flagship candidate | Muse Spark Open 816B A42B | `meta-models/Muse-Spark-Open-816B-A42B` | 1.25 | 4.25 | 0.15 | Meta publisher; hosted and billed by Together. Verify licence scope/conditions before UI claims. |
+| Together AI (hosted) | Mid candidate | GLM-5.3-Flash | `zai-org/GLM-5.3-Flash` | 0.15 | 0.50 | 0.03 | Z.ai publisher; Together-hosted endpoint. |
+| Together AI (hosted) | Smallest candidate | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | 0.17 | 0.25 | Not listed | Qwen publisher; Apache-2.0 model-card licence; Together-hosted endpoint. |
 
-*Haiku 5.5 standard pricing for prompts up to 100,000 tokens is $0.10 input / $0.50 output; prompts over 100,000 tokens use $0.50 / $2.50. Cached reads/writes also have the prompt-length rule described in `PRICING_SOURCES.md`.*
+*Claude Haiku 5.5 uses $0.10 input / $0.50 output and $0.01 cache-hit pricing for prompts up to 100,000 tokens. For prompts over 100,000 tokens, standard input/output become $0.50 / $2.50 and cache-hit pricing becomes $0.05. Apply the threshold per request, not to monthly token totals.*
 
-## 3. Provider-specific notes and constraints
+## 3. Provider-specific pricing and feature mechanics
 
 ### OpenAI
 
-- Official model catalogue recommends GPT-6.3 Astra for hardest work, GPT-6.2 Sol as a balanced everyday model, and GPT-6 Luna for cost-sensitive/high-volume workloads.
-- Standard cache read/write prices are model-specific and duration-specific.
-- Batch pricing is separately published; do not model the 2-hour/8-hour background processing discount as the same thing as the 24-hour Batch API.
-- Pricing page currently exposes standard and Batch rates for the candidate models. Preserve cache prices for each processing tier where listed.
+- Standard token and cache prices are model-specific, including 30-minute and 12-hour cache writes.
+- The official pricing page lists model-specific Batch rates. Use those rows directly; do not stack a second blanket “50% Batch” multiplier on top.
+- The page also describes separate 2-hour and 8-hour background-request pricing and Fast/Ultrafast modes. These are not interchangeable with the Batch API and must not be conflated with the PRD's “can wait up to 24h” field.
+- Candidate GPT-6.1 Terra should be present as an additional alternative; it was missing from the initial shortlist even though it appears in the price table.
 
 ### Anthropic
 
-- Fable 5.2 is described for demanding reasoning/long-horizon agents; Sonnet 5.5 for a speed/intelligence balance; Haiku 5.5 for high-volume latency-sensitive tasks including classification/extraction/routing.
-- Haiku pricing changes at the 100k input-prompt threshold. Apply the threshold per request, not to monthly aggregate tokens.
-- Prompt caching has 5-minute and 1-hour write options; hit price is model-specific.
-- Anthropic explicitly states that Batch API and prompt-caching discounts can be combined. Model the exact pricing multipliers rather than simply adding independent savings percentages.
+- The active lineup includes Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5. Keep Opus 5.5 in the catalogue rather than omitting it from comparison.
+- Prompt caching has 5-minute and 1-hour cache-write options and model-specific cache-hit prices.
+- Batch applies a 50% discount to input and output tokens. Anthropic explicitly says Batch and prompt-caching discounts can be combined. Model the provider's actual cache multipliers; do not add percentages as if independent savings.
+- Haiku's 100k input-prompt threshold applies per request and affects standard, batch, cache-write, and cache-hit pricing.
 
-### Google Gemini
+### Google Gemini Developer API (AI Studio)
 
-- Carbon is the most capable reasoning model; Neon offers frontier-level intelligence with fast completion; Hydrogen is positioned for everyday coding/agentic workflows; Flash-Lite is cost-efficient for high-volume tasks.
-- Gemini 4 Carbon/Neon/Hydrogen expose implicit caching only in the current rate card; do not represent it as explicit user-controlled cache creation.
-- The pricing page states that on **2027-01-12** Gemini 4 cache-write pricing and default TTL/read discount change. This occurs after the assignment due date, but the pricing record should still store effective dates for forward correctness.
-- Gemini 3.8 Flash has a documented price change on **2027-01-01**. It is not one of the three initial selected models, but the catalogue refresh process must handle it if later added.
-- Google publishes separate Batch tables, including model-specific input/output/cache rates. Use the batch-specific rate rows where available; do not use a universal 50% multiplier without checking the model row.
+- Use the Gemini Developer API / AI Studio price surface consistently. Do not mix it with Vertex AI rates.
+- Carbon, Neon, and Hydrogen expose implicit caching only at the checked price snapshot; explicit context-cache creation is not supported for these three models.
+- Gemini 3.5 Flash-Lite has a context-cache read price and a separate storage charge of $1 per 1M stored tokens per hour.
+- The paid Gemini Developer API tier exposes Batch at a 50% cost reduction, with model-specific Batch price tables. Use the exact model's Batch table (including its cache rate/storage terms) rather than deriving one rate for all models.
+- The published page states Gemini 4 cache-write pricing changes effective 2027-01-12. The price catalogue therefore needs effective dates and a future-dated rate record, not only one mutable price field.
+- Gemini 3.8 Flash has a stated pricing change effective 2027-01-01. If it is added to the catalogue, preserve both effective windows.
+- Gemini 4 Argon is deprecated effective 2026-12-15 and requests route to Carbon rates; do not count it as an independent current model.
 
 ### Mistral
 
-- Mistral's official pricing page lists Large 4, Small 4, and Ministral 3 sizes with model-specific cached-input rates (a dash means no cached input price is listed for that model on the page).
-- Batch processing is available for all models, with a stated 50% discount; default job timeout is 24 hours and can be configured. Batch and cache stacking was not explicitly confirmed in the sources reviewed, so the conservative combined-scenario rule is not to stack until an official combined rate or statement is found.
+- Official model price table lists Large 4, Small 4, and Ministral 3 sizes (3B, 8B, and 14B) with per-model standard and cached-input prices. A dash means no price is published for that cache path.
+- Batch docs state 50% discount and availability for all models; job timeout defaults to 24 hours and is configurable. Until official documentation explicitly confirms combined cache+Batch rates for the relevant endpoint, do not stack caching with Batch in the calculator.
+- Regional EU inference carries a published +10% price uplift where applicable; the MVP's chosen region/surface must be recorded in each price record.
 
-### DeepSeek
+### DeepSeek API
 
-- `/models` documentation example and Responses API schema expose only `deepseek-flash` and `deepseek-v4-pro`.
-- Thinking effort (`low`, `high`, `max`) is a request setting on those models, not a different model SKU. Legacy aliases `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` are retired and routed to Flash; do not count them as separate current models.
-- Flash is updated to V4.1-Flash-1214 as of the 2026-12-14 changelog; API name and pricing remain unchanged.
-- Input cache-hit prices and cache-miss prices differ by UTC peak/off-peak window. Peak hours are 01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays; all other periods are off-peak.
-- The workload PRD does not ask for peak-hour traffic share. Proposed handling: add an optional peak-traffic share for DeepSeek workloads; if omitted, show a transparent off-peak/peak estimate range rather than invent a distribution. This is an open design decision.
+- The official API price table currently shows only `deepseek-flash` and `deepseek-v4-pro`.
+- `deepseek-flash` is served by DeepSeek-V4.1-Flash-1214. Legacy aliases such as `deepseek-v4-flash` are retired and routed to Flash pricing; they are not separate SKUs.
+- Cache-hit and cache-miss input are priced separately. Peak hours are 01:00–04:00 and 06:00–10:00 UTC Monday–Friday, excluding Chinese public holidays; all other times are off-peak. Off-peak rates are half the peak rates.
+- The brief does not request peak-traffic share. Either add an optional share input or display a peak/off-peak estimate range. Do not silently assume a traffic mix.
+- No DeepSeek-owned 24-hour Batch discount was found in the reviewed official API sources; mark it unavailable/not documented until verified otherwise.
 
-### Together AI hosted open-weight candidates
+### Together AI (hosted open-weight)
 
-- Store `servingProvider = Together AI` and `publisher` separately. Use Together's model endpoint and pricing in the cost engine because that is the billable API route.
-- Together's public pricing page lists standard token rates and separately exposes a Batch API rate table. Batch eligibility/pricing must be read per model; don't assume every serverless model is batch eligible or that a single discount applies to all.
-- Verify the original publisher/model-card licence before calling each candidate “open-weight” in the UI. A model being discoverable in a hosted catalogue is not, by itself, proof of an open licence.
+- Maintain separate `publisher` and `servingProvider` fields. Billing is based on Together's serverless route and price card.
+- The pricing page exposes a separate Batch API price view, but the extracted page view does not unambiguously associate every candidate row with a specific batch rate. Do not enable Batch savings for a Together candidate until its exact Batch row and eligibility are verified.
+- Qwen3.5 9B's public model card states Apache-2.0. That is a clean hosted open-weight candidate, subject to checking the model card/version associated with the endpoint.
+- For each open-weight model, record the publisher, original licence URL, hosted endpoint ID, serving provider, and serving-provider pricing separately.
 
-## 4. Data-model implications
+## 4. Catalogue data requirements
 
-The catalogue needs, at minimum:
+Every model record should contain:
 
-- `publisher` and `servingProvider` as separate fields.
-- Canonical `modelId` plus documented aliases (aliases must not create extra model entries).
-- `status`, `releasedAt`, optional `deprecatedAt`, and `checkedAt`.
-- Input/output rates with `currency`, `unit`, `effectiveFrom`, and optional `effectiveTo`.
-- Cache modes/rates per model and cache duration; distinguish cached-read, cache-write, cache-storage, and implicit cache where supported.
-- Batch eligibility and exact batch input/output/cache rates per model.
-- Provider-specific constraints such as prompt-length thresholds and time-of-day rates.
-- A source URL for every rate and capability.
+- `publisher`, `servingProvider`, canonical `modelId`, documented aliases, and model version.
+- Availability/lifecycle (`active`, `deprecated`, `retired`), `checkedAt`, `effectiveFrom`, and optional `effectiveTo`.
+- Input/output rate and units/currency.
+- Cache-hit/read rate, cache-write rate and TTL, cache storage cost, and whether the mechanism is implicit or explicit.
+- Batch eligibility and exact Batch rates or an explicitly defined documented discount rule, including timeout/window semantics.
+- Provider-specific constraints such as prompt-length thresholds, peak/off-peak time windows, regional multipliers, and multimodal billing caveats.
+- Exact official source URL for every rate/capability and a reviewer status.
 
-Do not use a bare `cacheDiscountPct` or `batchDiscountPct` as the only representation: the actual price components and applicability rules differ by provider/model.
+Do not represent these mechanics as only `cacheDiscountPct` or `batchDiscountPct`.
 
-## 5. Decisions still open
+## 5. Decisions still open before catalogue freeze
 
-- Final model shortlist after task-specific benchmark review.
-- How to display DeepSeek's two-SKU provider catalogue against the PRD's three-model-per-provider expectation.
-- Confirm original open-weight licences for hosted candidates.
-- Confirm whether Google/Mistral/Together caching and batch discounts stack for every selected model; only stack where explicitly supported.
-- Choose the default DeepSeek peak/off-peak range presentation.
-- Recheck all prices/model lifecycle status immediately before catalogue freeze and again before submission.
+1. Resolve the DeepSeek two-SKU exception honestly; no fabricated third native model.
+2. Resolve exact endpoint IDs for the extra Ministral 8B and 14B candidates, or omit those extras.
+3. Decide whether Together Batch is in scope for the chosen models after inspecting exact rate rows.
+4. Confirm cache+Batch stacking separately per provider/model; only Anthropic is explicitly confirmed to stack in the reviewed sources. Google's model-specific Batch tables show cache pricing; Mistral and Together remain conservative pending more precise evidence.
+5. Decide how DeepSeek peak/off-peak distribution is represented.
+6. Recheck all prices, availability, and model versions on the final submission date and store an immutable snapshot for each report.

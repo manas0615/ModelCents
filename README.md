@@ -4,7 +4,7 @@
 
 ModelCents is a free LLM workload cost-intelligence tool for engineers, founders, and engineering leaders. It analyzes a team's model usage, compares quality-compatible alternatives, and estimates potential savings from model selection, prompt caching, batch pricing, routing, and Meterline's stated committed-capacity assumption.
 
-> **Project status (2026-12-15):** Public GitHub repository created and first commit pushed. Provider/model/pricing research is in progress. The technical stack and production implementation are not yet finalized.
+> **Project status (2026-12-15):** The public GitHub repository and documentation/research foundation are created, committed, pushed, and verified on `main`. The initial application stack is selected and documented; provider/model/pricing research and cost-engine contracts are still being finalized. No application code has been generated or accepted.
 
 ## Product identity
 
@@ -41,6 +41,7 @@ The 13 assignment-mandated Markdown files remain at the repository root with the
 
 ### Supplementary project documentation
 
+- [`docs/project/STACK_DECISION.md`](docs/project/STACK_DECISION.md) — selected MVP stack, rationale, environment-variable names, and hard LLM budget reservation rule.
 - [`docs/project/ROADMAP.md`](docs/project/ROADMAP.md) — execution sequence, milestones, gates, and dependencies.
 - [`docs/project/REQUIREMENTS_TRACEABILITY.md`](docs/project/REQUIREMENTS_TRACEABILITY.md) — PRD requirements mapped to implementation and evidence.
 - [`docs/project/ASSUMPTIONS.md`](docs/project/ASSUMPTIONS.md) — explicit assumptions and unresolved decisions.
@@ -51,7 +52,9 @@ The 13 assignment-mandated Markdown files remain at the repository root with the
 
 ## Development status
 
-No application code has been generated or verified yet. The public remote currently contains the initial `README.md` commit; the local foundation pack must be reconciled and pushed before agent implementation. The technology stack and environment variable names will be finalized in `ARCHITECTURE.md` before implementation. Do not treat placeholder sections in this repository as completed deliverables.
+The documentation foundation is committed and pushed to the public `main` branch. The latest verified foundation commit is `d2ac441` (`docs: add ModelCents project foundation and provider research`). The remote repository contains the required document starter set and supplementary project notes.
+
+No application code has been generated or verified. The selected stack is documented in `ARCHITECTURE.md` and `docs/project/STACK_DECISION.md`. The provider catalogue, pricing effective-date rules, model-quality eligibility, and optimization sequence still need final review before the first implementation package. The CI workflow will be added when actual lint, type-check, and test commands are known; it is still a required submission item.
 
 ## Screenshots and demo
 
@@ -62,7 +65,7 @@ No application code has been generated or verified yet. The public remote curren
 
 ## Quick start
 
-Installation, local execution, deployment instructions, and exact environment variables will be added after the stack is selected and the initial application scaffold is verified.
+The stack is selected and the environment-variable names are listed in `.env.example`. Local install/run commands will be added with the first verified scaffold; no application code exists yet.
 
 ## Deployment
 
@@ -71,13 +74,13 @@ Installation, local execution, deployment instructions, and exact environment va
 
 ## Decisions
 
-The final README must document five actual engineering trade-offs and why they were chosen. These entries will be completed after the decisions are made and verified; they must not be fabricated in advance.
+The five MVP trade-offs selected for the initial architecture are listed below. They will be revisited only if implementation evidence requires a change.
 
-1. Pending — frontend/backend stack and deployment topology.
-2. Pending — pricing catalogue representation and update strategy.
-3. Pending — optimization ordering and interaction treatment.
-4. Pending — report privacy and persistence model.
-5. Pending — LLM provider abstraction and spend-control mechanism.
+1. **One full-stack Next.js TypeScript app** instead of a separate frontend/API: faster integration, with some Vercel/Next.js runtime coupling.
+2. **Supabase Postgres** for reports, leads, snapshots, and atomic budget reservations: relational integrity and transactions, with deliberate server-only access.
+3. **Upstash for distributed request limits; Postgres for the $5/day LLM spend gate:** shared rate limits plus a transactional financial control, at the cost of one extra service.
+4. **Gemini Flash-Lite only for structured workload extraction:** low-cost schema-constrained parsing; all recommendations and arithmetic remain deterministic, with manual fallback.
+5. **Versioned in-repository pricing catalogue for the MVP:** reproducible and reviewable report calculations, trading automatic live price sync for provenance and correctness.
 
 ## Trust and accuracy principles
 

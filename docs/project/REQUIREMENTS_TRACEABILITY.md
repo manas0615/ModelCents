@@ -58,17 +58,17 @@ No item is marked Verified until evidence (test output, deployed behavior, sourc
 
 | ID | Requirement | Planned implementation area | Acceptance evidence | Status |
 |---|---|---|---|---|
-| ENG-01 | Choose an allowed frontend framework and justify it | ARCHITECTURE.md | Documented trade-off | Not started |
-| ENG-02 | TypeScript strongly preferred; explain any JavaScript choice | Stack/configuration | Type-check passes | Not started |
+| ENG-01 | Choose an allowed frontend framework and justify it | ARCHITECTURE.md | Documented trade-off | Implemented |
+| ENG-02 | TypeScript strongly preferred; explain any JavaScript choice | Stack/configuration | Type-check passes | Implemented |
 | ENG-03 | No website builder or prebuilt dashboard template | UI implementation | Code/design review | Not started |
 | ENG-04 | Mobile Lighthouse Performance >=85 | Frontend/deployment | Saved Lighthouse report from deployed URL | Not started |
 | ENG-05 | Mobile Lighthouse Accessibility >=90 | Frontend/deployment | Saved Lighthouse report plus manual audit | Not started |
 | ENG-06 | Mobile Lighthouse Best Practices >=90 | Frontend/deployment | Saved Lighthouse report | Not started |
-| ENG-07 | No secrets in repository or client bundle | Environment/server API | Secret scan and client bundle inspection | Not started |
+| ENG-07 | No secrets in repository or client bundle | Environment/server API | Secret scan and client bundle inspection | In progress |
 | ENG-08 | All LLM calls go through server/serverless function | LLM gateway | Network/code review | Not started |
 | ENG-09 | Public GitHub repository includes all required root files | Repository | File inventory audit | Not started |
 | ENG-10 | Live deployed URL is reachable | Deployment | External production smoke test | Not started |
-| ENG-11 | GitHub CI runs lint, type-check, tests on push to main | .github/workflows/ci.yml | Green latest run | Not started |
+| ENG-11 | GitHub CI runs lint, type-check, tests on push to main | .github/workflows/ci.yml | Green latest run | In progress |
 | ENG-12 | At least 8 automated tests, including >=5 cost engine and >=2 LLM output validation | Tests | TESTS.md and passing output | Not started |
 | ENG-13 | Commits on >=5 distinct calendar days in six-day window | Git history | Required git log command | Not started |
 | ENG-14 | Conventional and meaningful commit messages | Git history | Commit log audit | Not started |
@@ -77,12 +77,12 @@ No item is marked Verified until evidence (test output, deployed behavior, sourc
 
 | ID | Required file | Exact completion criteria | Status |
 |---|---|---|---|
-| DOC-01 | README.md | 2–3 sentence overview, 3+ screenshots and demo link, install/run/deploy/env vars, five Decisions trade-offs, deployed URL | Not started |
+| DOC-01 | README.md | 2–3 sentence overview, 3+ screenshots and demo link, install/run/deploy/env vars, five Decisions trade-offs, deployed URL | In progress |
 | DOC-02 | ARCHITECTURE.md | System diagram, intake-to-report data flow, stack rationale, bounded cost/latency, 10k reports/day changes | Not started |
 | DOC-03 | BUILD_LOG.md | One exact-format entry for each of six days; actual hours and honest entries | In progress |
 | DOC-04 | RETRO.md | Five questions, each 150–400 words, grounded in actual experience | Not started |
-| DOC-05 | TESTS.md | Every automated test, file, coverage, run command; minimum distribution above | Not started |
-| DOC-06 | .github/workflows/ci.yml | Lint, type-check, tests on every push to main | Not started |
+| DOC-05 | TESTS.md | Every automated test, file, coverage, run command; minimum distribution above | In progress |
+| DOC-06 | .github/workflows/ci.yml | Lint, type-check, tests on every push to main | In progress |
 | DOC-07 | PRICING_SOURCES.md | Every engine price, official URL, checked date; separate cache details | Not started |
 | DOC-08 | MODEL_TIERS.md | Task-specific quality tiers, source per placement, judgment notes | Not started |
 | DOC-09 | PROMPTS.md | Full prompts/output schema, rationale, failed approaches | Not started |
@@ -123,4 +123,7 @@ Update this section as implementation progresses.
 
 | Requirement IDs | Evidence link/path | Date verified | Verifier | Notes |
 |---|---|---|---|---|
-| — | — | — | — | No implementation has been verified yet. |
+| ENG-01, ENG-02 | `ARCHITECTURE.md`, `docs/project/STACK_DECISION.md`, `tsconfig.json`, `src/` | 2026-12-15 | Local scaffold check | Next.js 16 App Router + TypeScript strict mode implemented; `npm run typecheck` and `npm run build` passed locally. |
+| ENG-07 | `.env.example`, `src/app/api/health/route.ts` | 2026-12-15 | Local scaffold check | Generic `/api/health` returns `{ status, service }` only; full repo secret scan and client-bundle audit remain pending. |
+| ENG-11, DOC-06 | `.github/workflows/ci.yml`, `docs/project/CI_PLAN.md` | 2026-12-15 | Local scaffold check | CI workflow created and commands verified locally; remote GitHub Actions run pending push to `main`. |
+| DOC-01, DOC-05 | `README.md`, `TESTS.md`, `tests/unit/health.test.ts`, `tests/e2e/smoke.spec.ts` | 2026-12-15 | Local scaffold check | Scaffold docs and 4 scaffold tests (`S-001`–`S-004`) documented and passing; screenshots, demo, deployment URL, cost-engine tests, and LLM validation tests remain pending. |

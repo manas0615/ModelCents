@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --mc-navy: #101b2d;
+  --mc-mint: #45d6a3;
+  --mc-cloud: #f3f6fa;
+  --mc-slate: #475569;
+  --mc-amber: #f4b860;
+}
+
+body {
+  background-color: var(--mc-cloud);
+  color: var(--mc-navy);
+}

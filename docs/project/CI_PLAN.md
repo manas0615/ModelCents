@@ -2,23 +2,27 @@
 
 **Required final path:** `.github/workflows/ci.yml`
 
-The assignment requires a GitHub Actions workflow that runs lint, type-check, and tests on every push to `main`. The workflow is intentionally not included in this starter pack because the application stack and exact commands have not yet been finalized. A placeholder workflow that does not execute the real project checks would create misleading green status.
+**Status:** Implemented locally in `.github/workflows/ci.yml`; remote GitHub Actions execution must be confirmed after the reviewed changes are pushed to `main`.
 
-## Creation gate
+The assignment requires a GitHub Actions workflow that runs lint, type-check, and tests on every push to `main`. Now that the application stack and npm scripts are established, the real workflow is configured in `.github/workflows/ci.yml`.
 
-Create the workflow immediately after the stack is selected and the real package scripts are present. It must:
+## Configured workflow checks
 
-1. Run on `push` to `main` (and may also run on pull requests).
-2. Install dependencies from the committed lockfile using the chosen package manager.
-3. Run the actual lint command.
-4. Run the actual TypeScript type-check command.
-5. Run the full automated test command.
-6. Fail on any unsuccessful command; do not use `continue-on-error` to hide failures.
-7. Require no production secrets for ordinary lint, type-check, and unit tests.
+`.github/workflows/ci.yml` triggers on every `push` to `main` and on `pull_request`, uses `actions/checkout@v4` and `actions/setup-node@v4` (reading `.nvmrc` with `cache: npm`), and runs the following checks without `continue-on-error` and without production secrets:
+
+1. `npm ci` — install dependencies from the committed `package-lock.json`
+2. `npm run lint` — run ESLint (`eslint .`)
+3. `npm run typecheck` — run Next.js route type generation and TypeScript strict check (`next typegen && tsc --noEmit`)
+4. `npm test` — run Vitest unit and route-handler tests (`vitest run`)
+5. `npm run build` — build the production Next.js bundle (`next build`)
+6. `npx playwright install --with-deps chromium` — install Playwright Chromium and Linux system dependencies
+7. `npm run test:e2e` — run Playwright smoke tests against the production Next.js server (`playwright test`)
+
+On failure (`if: failure()`), the workflow uploads `playwright-report/` as a build artifact for inspection.
 
 ## Submission acceptance
 
-- The exact `.github/workflows/ci.yml` path exists at repository root.
-- The workflow is enabled and triggers on every push to `main`.
-- The latest `main` commit has a successful check run.
-- `TESTS.md` and `README.md` list the real commands.
+- [x] The exact `.github/workflows/ci.yml` path exists at repository root.
+- [ ] The workflow is enabled and triggers on every push to `main` (confirm on GitHub after pushing).
+- [ ] The latest `main` commit has a successful remote GitHub Actions check run (must be confirmed after the reviewed changes are pushed).
+- [x] `TESTS.md` and `README.md` list the real commands.

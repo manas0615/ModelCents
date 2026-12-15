@@ -4,7 +4,7 @@
 
 ModelCents is a free LLM workload cost-intelligence tool for engineers, founders, and engineering leaders. It analyzes a team's model usage, compares quality-compatible alternatives, and estimates potential savings from model selection, prompt caching, batch pricing, routing, and Meterline's stated committed-capacity assumption.
 
-> **Project status (2026-12-15):** The public GitHub repository and documentation/research foundation are created, committed, pushed, and verified on `main`. The initial application stack is selected and documented; provider/model/pricing research and cost-engine contracts are still being finalized. No application code has been generated or accepted.
+> **Project status (2026-12-15):** The documentation/research foundation and the initial Next.js/TypeScript application scaffold are in place (`src/`, `tests/`, `.github/workflows/ci.yml`). Provider/model/pricing research, cost-engine logic, LLM intake, persistence, and product UI are not yet implemented.
 
 ## Product identity
 
@@ -37,7 +37,7 @@ The 13 assignment-mandated Markdown files remain at the repository root with the
 - `README.md`, `ARCHITECTURE.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`
 - `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`
 - `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md`
-- `.github/workflows/ci.yml` is also mandatory at submission and will be added after the stack and real CI commands are finalized.
+- `.github/workflows/ci.yml` is also mandatory at submission and is now present in the repository (remote CI run pending push to `main`).
 
 ### Supplementary project documentation
 
@@ -52,9 +52,9 @@ The 13 assignment-mandated Markdown files remain at the repository root with the
 
 ## Development status
 
-The documentation foundation is committed and pushed to the public `main` branch. The latest verified foundation commit is `d2ac441` (`docs: add ModelCents project foundation and provider research`). The remote repository contains the required document starter set and supplementary project notes.
+The documentation and research foundation is committed on `main`, and the initial Next.js/TypeScript application scaffold (`src/`, `tests/`, `.github/workflows/ci.yml`, `package.json`, `package-lock.json`, `.nvmrc`) has been implemented locally. The scaffold passes local verification (`npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:e2e`) and is awaiting owner review, commit, push to `main`, and remote GitHub Actions CI confirmation.
 
-No application code has been generated or verified. The selected stack is documented in `ARCHITECTURE.md` and `docs/project/STACK_DECISION.md`. The provider catalogue, pricing effective-date rules, model-quality eligibility, and optimization sequence still need final review before the first implementation package. The CI workflow will be added when actual lint, type-check, and test commands are known; it is still a required submission item.
+The selected stack is documented in `ARCHITECTURE.md` and `docs/project/STACK_DECISION.md`. The provider catalogue, pricing effective-date rules, model-quality eligibility, deterministic cost engine, plain-English LLM intake, persistence, and product UI still remain to be implemented.
 
 ## Screenshots and demo
 
@@ -65,7 +65,51 @@ No application code has been generated or verified. The selected stack is docume
 
 ## Quick start
 
-The stack is selected and the environment-variable names are listed in `.env.example`. Local install/run commands will be added with the first verified scaffold; no application code exists yet.
+### Prerequisites
+
+- **Node.js:** `24` (major version specified in `.nvmrc` as `24`, not an exact patch pin; verified locally on `v24.13.1`)
+- **npm:** `11.x` (uses the committed `package-lock.json`)
+
+### Installation
+
+```bash
+npm ci
+```
+
+For end-to-end browser tests, install Playwright's Chromium binary:
+
+```bash
+npx playwright install chromium
+```
+
+On Linux/CI runners, install OS dependencies as well:
+
+```bash
+npx playwright install --with-deps chromium
+```
+
+### Local development
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000` for the scaffold landing shell and `http://localhost:3000/api/health` for the generic health endpoint. Environment variable placeholders are listed in `.env.example`; no external services or API keys are required to run or test the current scaffold.
+
+### Verification commands
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+Additional npm scripts:
+
+- `npm run start` — serve the production build after `npm run build`
+- `npm run test:watch` — run Vitest in watch mode
 
 ## Deployment
 
